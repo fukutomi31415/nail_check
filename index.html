@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>つめチェック</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (UDフォントに近い見やすい丸ゴシック) -->
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'BIZ UDPGothic', sans-serif;
+            background-color: #f0f9ff;
+            color: #1e293b;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 大きなボタンの押し心地アニメーション */
+        .big-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .big-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15) !important;
+        }
+
+        /* ローディングのスピナー */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        /* 結果表示のポップアップアニメーション */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* カメラプレビューの左右反転（インカメラ用・背面カメラでは無効化） */
+        .mirror {
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 select-none">
+
+    <!-- ヘッダー -->
+    <header class="w-full max-w-md text-center pt-2 pb-4">
+        <div class="inline-flex items-center gap-3 bg-white px-6 py-3 rounded-full shadow-md border-2 border-sky-200">
+            <span class="text-3xl">✋</span>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-wider text-sky-900">つめチェック</h1>
+        </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="w-full max-w-md flex-1 flex flex-col items-center justify-center relative">
+
+        <!-- 1. スタート画面 -->
+        <section id="screen-start" class="w-full flex flex-col items-center gap-6">
+            <div class="w-full bg-white rounded-3xl p-6 shadow-lg border-4 border-sky-100 text-center">
+                <p class="text-xl sm:text-2xl font-bold text-slate-700 leading-relaxed mb-4">
+                    ゆびさきの しゃしんを<br>とって チェックしよう！
+                </p>
+                <!-- 指先のイラストアイコン -->
+                <div class="w-40 h-40 mx-auto bg-sky-50 rounded-full flex items-center justify-center border-4 border-dashed border-sky-300">
+                    <svg viewBox="0 0 120 120" class="w-28 h-28 text-sky-600" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 3本の指のシルエット -->
+                        <path d="M35 105 V55 C35 45 47 45 47 55 V105" fill="#fef3c7" stroke="#d97706" />
+                        <rect x="37" y="48" width="8" height="10" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+                        <path d="M54 105 V38 C54 28 66 28 66 38 V105" fill="#fef3c7" stroke="#d97706" />
+                        <rect x="56" y="31" width="8" height="10" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+                        <path d="M73 105 V50 C73 40 85 40 85 50 V105" fill="#fef3c7" stroke="#d97706" />
+                        <rect x="75" y="43" width="8" height="10" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- カメラ起動ボタン -->
+            <button id="btn-open-camera" class="big-btn w-full bg-sky-500 hover:bg-sky-600 text-white text-2xl sm:text-3xl font-black py-6 rounded-3xl shadow-[0_6px_0_#0284c7] flex items-center justify-center gap-4">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                しゃしん を とる
+            </button>
+
+            <!-- アルバムから選ぶボタン -->
+            <button id="btn-select-file" class="big-btn w-full bg-amber-400 hover:bg-amber-500 text-amber-950 text-xl sm:text-2xl font-black py-5 rounded-3xl shadow-[0_6px_0_#d97706] flex items-center justify-center gap-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                えらぶ
+            </button>
+
+            <!-- 非表示のファイル入力 -->
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+        </section>
+
+        <!-- 2. カメラ撮影画面 -->
+        <section id="screen-camera" class="hidden w-full flex flex-col items-center gap-4">
+            <div class="w-full bg-amber-100 border-2 border-amber-400 rounded-2xl py-2 px-4 text-center">
+                <p class="text-lg sm:text-xl font-black text-amber-900">
+                    ここに ゆびさき を あわせてね
+                </p>
+            </div>
+
+            <!-- カメラプレビューとガイド枠 -->
+            <div class="relative w-full aspect-[3/4] max-h-[60vh] bg-slate-900 rounded-3xl overflow-hidden shadow-xl border-4 border-sky-400">
+                <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                
+                <!-- 手のガイド枠（オーバーレイ） -->
+                <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                    <svg viewBox="0 0 240 320" class="w-4/5 h-4/5 opacity-80">
+                        <!-- 外枠の点線 -->
+                        <rect x="20" y="30" width="200" height="260" rx="40" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 10" />
+                        <!-- 指のシルエットガイド（3本） -->
+                        <path d="M55 290 V135 C55 110 85 110 85 135 V290" fill="rgba(255,255,255,0.18)" stroke="#38bdf8" stroke-width="5" />
+                        <path d="M105 290 V95 C105 70 135 70 135 95 V290" fill="rgba(255,255,255,0.18)" stroke="#38bdf8" stroke-width="5" />
+                        <path d="M155 290 V125 C155 100 185 100 185 125 V290" fill="rgba(255,255,255,0.18)" stroke="#38bdf8" stroke-width="5" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 撮影ボタン & もどるボタン -->
+            <div class="w-full flex items-center gap-3 mt-1">
+                <button id="btn-cancel-camera" class="big-btn bg-slate-200 hover:bg-slate-300 text-slate-800 text-xl font-black py-5 px-6 rounded-3xl shadow-[0_5px_0_#94a3b8]">
+                    もどる
+                </button>
+                <button id="btn-shutter" class="big-btn flex-1 bg-rose-500 hover:bg-rose-600 text-white text-2xl font-black py-5 rounded-3xl shadow-[0_5px_0_#be123c] flex items-center justify-center gap-2">
+                    <span class="w-6 h-6 bg-white rounded-full border-2 border-rose-200"></span>
+                    とる！
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 判定中（ローディング）画面 -->
+        <section id="screen-loading" class="hidden w-full flex flex-col items-center justify-center gap-6 py-10">
+            <div class="relative w-40 h-40 rounded-3xl overflow-hidden shadow-lg border-4 border-sky-300 bg-white">
+                <img id="preview-img-loading" src="" alt="とったしゃしん" class="w-full h-full object-cover opacity-50">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-16 h-16 border-8 border-sky-200 border-t-sky-600 rounded-full spinner"></div>
+                </div>
+            </div>
+            <p class="text-2xl sm:text-3xl font-black text-sky-900 animate-pulse">
+                しらべています…
+            </p>
+        </section>
+
+        <!-- 4. 判定結果画面（2段階） -->
+        <section id="screen-result" class="hidden w-full flex flex-col items-center gap-5">
+            <!-- 結果カード -->
+            <div id="result-card" class="pop-in w-full rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-8 text-center flex flex-col items-center gap-4">
+                <!-- 大きな ◯ / ✕ マーク -->
+                <div id="result-symbol" class="text-[120px] sm:text-[150px] font-black leading-none select-none"></div>
+                <!-- 大きなタイトル -->
+                <h2 id="result-title" class="text-3xl sm:text-4xl font-black tracking-wide"></h2>
+                <!-- やさしいメッセージ -->
+                <p id="result-message" class="text-xl sm:text-2xl font-bold leading-relaxed"></p>
+                
+                <!-- 撮影した写真のサムネイル -->
+                <div class="w-32 h-32 rounded-2xl overflow-hidden border-4 border-white shadow-md mt-2">
+                    <img id="preview-img-result" src="" alt="チェックしたしゃしん" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <!-- もういちどボタン -->
+            <button id="btn-retry" class="big-btn w-full bg-sky-500 hover:bg-sky-600 text-white text-2xl sm:text-3xl font-black py-5 rounded-3xl shadow-[0_6px_0_#0284c7] flex items-center justify-center gap-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                もういちど
+            </button>
+        </section>
+
+        <!-- エラーメッセージ用モーダル（alertの代わり） -->
+        <div id="error-box" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-4 border-amber-400">
+                <p id="error-text" class="text-xl font-bold text-slate-800 mb-6 leading-relaxed"></p>
+                <button id="btn-close-error" class="big-btn w-full bg-amber-400 text-amber-950 text-xl font-black py-4 rounded-2xl shadow-[0_4px_0_#d97706]">
+                    わかりました
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 撮影用非表示キャンバス -->
+    <canvas id="capture-canvas" class="hidden"></canvas>
+
+    <!-- フッター -->
+    <footer class="w-full max-w-md text-center pt-4 pb-2">
+        <p class="text-sm font-bold text-sky-700/70">まいにち みだしなみ チェック</p>
+    </footer>
+
+    <script>
+        // --- 状態管理とDOM要素 ---
+        const screens = {
+            start: document.getElementById('screen-start'),
+            camera: document.getElementById('screen-camera'),
+            loading: document.getElementById('screen-loading'),
+            result: document.getElementById('screen-result')
+        };
+
+        const video = document.getElementById('camera-video');
+        const canvas = document.getElementById('capture-canvas');
+        const fileInput = document.getElementById('file-input');
+        const errorBox = document.getElementById('error-box');
+        const errorText = document.getElementById('error-text');
+
+        let mediaStream = null;
+        let audioCtx = null;
+
+        // 画面切り替え関数
+        function showScreen(name) {
+            Object.keys(screens).forEach(key => {
+                screens[key].classList.toggle('hidden', key !== name);
+            });
+        }
+
+        // エラーメッセージ表示（alertは使わない）
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-close-error').addEventListener('click', () => {
+            errorBox.classList.add('hidden');
+            showScreen('start');
+        });
+
+        // --- Web Audio API で効果音を生成 ---
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // OKのやさしいピンポン音
+        function playSoundOK() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                // ピン（高いミ）
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(659.25, now); // E5
+                gain1.gain.setValueAtTime(0.3, now);
+                gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc1.connect(gain1).connect(audioCtx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.35);
+
+                // ポン（さらに高いド）
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(523.25 * 2, now + 0.18); // C6
+                gain2.gain.setValueAtTime(0.001, now);
+                gain2.gain.setValueAtTime(0.35, now + 0.18);
+                gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                osc2.connect(gain2).connect(audioCtx.destination);
+                osc2.start(now + 0.18);
+                osc2.stop(now + 0.8);
+            } catch (e) {
+                console.warn('音声再生に失敗しました', e);
+            }
+        }
+
+        // NGのわかりやすいチャイム音（ブッブーではなく優しいお知らせ音）
+        function playSoundNG() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const notes = [440, 349.23]; // ラ → ファ（落ち着いてわかる2音）
+                notes.forEach((freq, idx) => {
+                    const startTime = now + idx * 0.28;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.3, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                    osc.connect(gain).connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.32);
+                });
+            } catch (e) {
+                console.warn('音声再生に失敗しました', e);
+            }
+        }
+
+        // --- カメラ制御 ---
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        document.getElementById('btn-open-camera').addEventListener('click', async () => {
+            initAudio();
+            showScreen('camera');
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                video.srcObject = mediaStream;
+            } catch (err) {
+                stopCamera();
+                showError('カメラが つかえません。「えらぶ」ボタンから しゃしんを えらんでね。');
+            }
+        });
+
+        document.getElementById('btn-cancel-camera').addEventListener('click', () => {
+            stopCamera();
+            showScreen('start');
+        });
+
+        // シャッターボタン押下
+        document.getElementById('btn-shutter').addEventListener('click', () => {
+            if (!video.videoWidth || !video.videoHeight) return;
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // 軽量化のためJPEGで圧縮
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            stopCamera();
+            analyzeImage(dataUrl);
+        });
+
+        // --- ファイル選択（アルバム） ---
+        document.getElementById('btn-select-file').addEventListener('click', () => {
+            initAudio();
+            fileInput.value = '';
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                analyzeImage(event.target.result);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // --- Gemini API による爪画像判定 ---
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (res.status === 429 || res.status >= 500) {
+                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                        continue;
+                    }
+                    throw new Error(`HTTP error: ${res.status}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                }
+            }
+        }
+
+        async function analyzeImage(dataUrl) {
+            document.getElementById('preview-img-loading').src = dataUrl;
+            document.getElementById('preview-img-result').src = dataUrl;
+            showScreen('loading');
+
+            // base64データとmimeTypeを抽出
+            const matches = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+            if (!matches) {
+                showError('しゃしんが よみこめませんでした。もういちど ためしてね。');
+                return;
+            }
+            const mimeType = matches[1];
+            const base64Data = matches[2];
+
+            const prompt = `写真の指先の爪を確認し、白い部分が伸びていて切る必要があれば NG、短く整えられていて切る必要がなければ OK と判定してください。
+判定結果は必ず以下のJSON形式で返してください。メッセージは知的障害・自閉症のある高校生向けに、すべてやさしいひらがな・カタカナで短くわかりやすく書いてください。
+{ "result": "OK" または "NG", "message": "やさしいひらがなメッセージ" }`;
+
+            const apiKey = ""; // Canvas環境が自動でキーを挿入します
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: mimeType,
+                                data: base64Data
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            result: { type: "STRING", enum: ["OK", "NG"] },
+                            message: { type: "STRING" }
+                        },
+                        required: ["result", "message"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('Empty response');
+
+                const parsed = JSON.parse(text);
+                displayResult(parsed.result, parsed.message);
+
+            } catch (err) {
+                console.error(err);
+                showError('うまく しらべられませんでした。もういちど しゃしんを とってね。');
+            }
+        }
+
+        // --- 結果画面の表示 ---
+        function displayResult(result, message) {
+            const card = document.getElementById('result-card');
+            const symbol = document.getElementById('result-symbol');
+            const title = document.getElementById('result-title');
+            const msgEl = document.getElementById('result-message');
+
+            // アニメーションリセット
+            card.classList.remove('pop-in');
+            void card.offsetWidth;
+            card.classList.add('pop-in');
+
+            if (result === 'OK') {
+                card.className = 'pop-in w-full rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-8 border-emerald-500 bg-emerald-50 text-center flex flex-col items-center gap-4';
+                symbol.textContent = '◯';
+                symbol.className = 'text-[120px] sm:text-[150px] font-black leading-none text-emerald-500 select-none';
+                title.textContent = 'OK！ きれいです！';
+                title.className = 'text-3xl sm:text-4xl font-black tracking-wide text-emerald-800';
+                msgEl.textContent = message || 'つめは みじかく きれいです！';
+                msgEl.className = 'text-xl sm:text-2xl font-bold leading-relaxed text-emerald-900';
+                playSoundOK();
+            } else {
+                card.className = 'pop-in w-full rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-8 border-rose-500 bg-rose-50 text-center flex flex-col items-center gap-4';
+                symbol.textContent = '✕';
+                symbol.className = 'text-[120px] sm:text-[150px] font-black leading-none text-rose-500 select-none';
+                title.textContent = 'つめを きろう！';
+                title.className = 'text-3xl sm:text-4xl font-black tracking-wide text-rose-800';
+                msgEl.textContent = message || 'つめが のびています。つめきりで きりましょう！';
+                msgEl.className = 'text-xl sm:text-2xl font-bold leading-relaxed text-rose-900';
+                playSoundNG();
+            }
+
+            showScreen('result');
+        }
+
+        // もういちどボタン
+        document.getElementById('btn-retry').addEventListener('click', () => {
+            showScreen('start');
+        });
+    </script>
+</body>
+</html>
