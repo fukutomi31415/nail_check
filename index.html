@@ -67,18 +67,62 @@
         <section id="screen-start" class="w-full flex flex-col items-center gap-6">
             <div class="w-full bg-white rounded-3xl p-6 shadow-lg border-4 border-sky-100 text-center">
                 <p class="text-xl sm:text-2xl font-bold text-slate-700 leading-relaxed mb-4">
-                    ゆびさきの しゃしんを<br>とって チェックしよう！
+                    ゆび 1ぽんの しゃしんを<br>とって チェックしよう！
                 </p>
-                <!-- 指先のイラストアイコン -->
+                <!-- 指先1本のイラストアイコン -->
                 <div class="w-40 h-40 mx-auto bg-sky-50 rounded-full flex items-center justify-center border-4 border-dashed border-sky-300">
-                    <svg viewBox="0 0 120 120" class="w-28 h-28 text-sky-600" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                        <!-- 3本の指のシルエット -->
-                        <path d="M35 105 V55 C35 45 47 45 47 55 V105" fill="#fef3c7" stroke="#d97706" />
-                        <rect x="37" y="48" width="8" height="10" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
-                        <path d="M54 105 V38 C54 28 66 28 66 38 V105" fill="#fef3c7" stroke="#d97706" />
-                        <rect x="56" y="31" width="8" height="10" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
-                        <path d="M73 105 V50 C73 40 85 40 85 50 V105" fill="#fef3c7" stroke="#d97706" />
-                        <rect x="75" y="43" width="8" height="10" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+                    <svg viewBox="0 0 120 120" class="w-28 h-28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 1本の指のシルエット -->
+                        <path d="M36 110 V46 C36 22 84 22 84 46 V110" fill="#fef3c7" stroke="#d97706" stroke-width="5" />
+                        <!-- 爪の部分 -->
+                        <rect x="44" y="30" width="32" height="36" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="3.5" />
+                        <path d="M48 39 C54 34 66 34 72 39" stroke="#cbd5e1" stroke-width="3" fill="none" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- カメラ起動ボタン -->
+            <button id="btn-open-camera" class="big-btn w-full bg-sky-500 hover:bg-sky-600 text-white text-2xl sm:text-3xl font-black py-6 rounded-3xl shadow-[0_6px_0_#0284c7] flex items-center justify-center gap-4">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                しゃしん を とる
+            </button>
+
+            <!-- アルバムから選ぶボタン -->
+            <button id="btn-select-file" class="big-btn w-full bg-amber-400 hover:bg-amber-500 text-amber-950 text-xl sm:text-2xl font-black py-5 rounded-3xl shadow-[0_6px_0_#d97706] flex items-center justify-center gap-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                しゃしん を えらぶ
+            </button>
+
+            <!-- 非表示のファイル入力 -->
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+        </section>
+
+        <!-- 2. カメラ撮影画面 -->
+        <section id="screen-camera" class="hidden w-full flex flex-col items-center gap-4">
+            <div class="w-full bg-amber-100 border-2 border-amber-400 rounded-2xl py-2.5 px-4 text-center">
+                <p class="text-lg sm:text-xl font-black text-amber-900">
+                    ゆび 1ぽん を わく に あわせてね
+                </p>
+            </div>
+
+            <!-- カメラプレビューとガイド枠 -->
+            <div class="relative w-full aspect-[3/4] max-h-[60vh] bg-slate-900 rounded-3xl overflow-hidden shadow-xl border-4 border-sky-400">
+                <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                
+                <!-- 指1本のガイド枠（オーバーレイ） -->
+                <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                    <svg viewBox="0 0 240 320" class="w-4/5 h-4/5 opacity-85">
+                        <!-- 外枠の点線 -->
+                        <rect x="30" y="25" width="180" height="270" rx="50" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 10" />
+                        <!-- 指1本のシルエットガイド -->
+                        <path d="M68 295 V125 C68 62 172 62 172 125 V295" fill="rgba(255,255,255,0.18)" stroke="#38bdf8" stroke-width="6" />
+                        <!-- 爪の位置の目安 -->
+                        <rect x="86" y="88" width="68" height="78" rx="30" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="4" stroke-dasharray="8 6" />
                     </svg>
                 </div>
             </div>
@@ -176,7 +220,7 @@
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
-                もういちど
+                もういちど チェック
             </button>
         </section>
 
@@ -278,23 +322,23 @@
             }
         }
 
-        // NGのわかりやすいチャイム音（ブッブーではなく優しいお知らせ音）
+        // NGのわかりやすいチャイム音（優しい低→高の2音）
         function playSoundNG() {
             try {
                 initAudio();
                 const now = audioCtx.currentTime;
-                const notes = [440, 349.23]; // ラ → ファ（落ち着いてわかる2音）
+                const notes = [330, 440]; // ミ → ラ（落ち着いてわかる低→高の2音）
                 notes.forEach((freq, idx) => {
                     const startTime = now + idx * 0.28;
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
+                    osc.type = 'sine';
                     osc.frequency.setValueAtTime(freq, startTime);
-                    gain.gain.setValueAtTime(0.3, startTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                    gain.gain.setValueAtTime(0.25, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.35);
                     osc.connect(gain).connect(audioCtx.destination);
                     osc.start(startTime);
-                    osc.stop(startTime + 0.32);
+                    osc.stop(startTime + 0.38);
                 });
             } catch (e) {
                 console.warn('音声再生に失敗しました', e);
@@ -389,12 +433,12 @@
                 showError('しゃしんが よみこめませんでした。もういちど ためしてね。');
                 return;
             }
-            const mimeType = matches[1];
-            const base64Data = matches[2];
+            const prompt = `写真の指1本の爪を確認し、以下の基準で厳密に判定してください。
+- OK（切らない）: 爪の先の白い部分がほとんどない（1mm未満）、短くて清潔で、指先からはみ出していない状態。
+- NG（切る）: 爪の先の白い部分がはっきり見えている（約1mm以上）、または指先からはみ出して伸びている状態。
 
-            const prompt = `写真の指先の爪を確認し、白い部分が伸びていて切る必要があれば NG、短く整えられていて切る必要がなければ OK と判定してください。
-判定結果は必ず以下のJSON形式で返してください。メッセージは知的障害・自閉症のある高校生向けに、すべてやさしいひらがな・カタカナで短くわかりやすく書いてください。
-{ "result": "OK" または "NG", "message": "やさしいひらがなメッセージ" }`;
+判定結果は必ず以下のJSON形式で返してください。messageは知的障害・自閉症のある高校生向けに、すべてやさしいひらがな・カタカナで短くわかりやすく励ますように書いてください。
+{ "status": "OK" または "NG", "message": "やさしいひらがなメッセージ" }`;
 
             const apiKey = ""; // Canvas環境が自動でキーを挿入します
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
@@ -417,10 +461,10 @@
                     responseSchema: {
                         type: "OBJECT",
                         properties: {
-                            result: { type: "STRING", enum: ["OK", "NG"] },
+                            status: { type: "STRING", enum: ["OK", "NG"] },
                             message: { type: "STRING" }
                         },
-                        required: ["result", "message"]
+                        required: ["status", "message"]
                     }
                 }
             };
@@ -437,7 +481,7 @@
                 if (!text) throw new Error('Empty response');
 
                 const parsed = JSON.parse(text);
-                displayResult(parsed.result, parsed.message);
+                displayResult(parsed.status, parsed.message);
 
             } catch (err) {
                 console.error(err);
@@ -446,7 +490,7 @@
         }
 
         // --- 結果画面の表示 ---
-        function displayResult(result, message) {
+        function displayResult(status, message) {
             const card = document.getElementById('result-card');
             const symbol = document.getElementById('result-symbol');
             const title = document.getElementById('result-title');
@@ -457,11 +501,11 @@
             void card.offsetWidth;
             card.classList.add('pop-in');
 
-            if (result === 'OK') {
+            if (status === 'OK') {
                 card.className = 'pop-in w-full rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-8 border-emerald-500 bg-emerald-50 text-center flex flex-col items-center gap-4';
                 symbol.textContent = '◯';
                 symbol.className = 'text-[120px] sm:text-[150px] font-black leading-none text-emerald-500 select-none';
-                title.textContent = 'OK！ きれいです！';
+                title.textContent = 'OK！ きれいです';
                 title.className = 'text-3xl sm:text-4xl font-black tracking-wide text-emerald-800';
                 msgEl.textContent = message || 'つめは みじかく きれいです！';
                 msgEl.className = 'text-xl sm:text-2xl font-bold leading-relaxed text-emerald-900';
@@ -470,7 +514,7 @@
                 card.className = 'pop-in w-full rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-8 border-rose-500 bg-rose-50 text-center flex flex-col items-center gap-4';
                 symbol.textContent = '✕';
                 symbol.className = 'text-[120px] sm:text-[150px] font-black leading-none text-rose-500 select-none';
-                title.textContent = 'つめを きろう！';
+                title.textContent = 'きろう！';
                 title.className = 'text-3xl sm:text-4xl font-black tracking-wide text-rose-800';
                 msgEl.textContent = message || 'つめが のびています。つめきりで きりましょう！';
                 msgEl.className = 'text-xl sm:text-2xl font-bold leading-relaxed text-rose-900';
